@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aviation Booth Size Calculator (NAICS 336412)</title>
+  <meta name="description" content="Enter your largest aircraft/module dimensions and get a recommended aviation booth internal size + door opening. NAICS 336412." />
+  <style>
+    :root{
+      --ink:#0b2545;
+      --muted:#4a6fa5;
+      --muted2:#6b8bbd;
+      --blue:#2a5298;
+      --blue2:#1e3c72;
+      --line: rgba(15, 48, 90, .12);
+      --card:#ffffff;
+      --panel:#f0f6ff;
+      --shadow: 0 18px 55px rgba(8, 25, 55, .16);
+      --shadow2: 0 10px 28px rgba(8, 25, 55, .10);
+      --r: 22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--ink);
+      min-height:100vh;
+      padding: 28px 18px 64px;
+      background:
+        radial-gradient(900px 520px at 20% 10%, rgba(42,82,152,.18), transparent 60%),
+        radial-gradient(900px 520px at 85% 15%, rgba(30,60,114,.14), transparent 58%),
+        linear-gradient(180deg, #f7fbff 0%, #eaf3ff 45%, #d9ecff 100%);
+      overflow-x:hidden;
+    }
+    body:before{
+      content:"";
+      position:fixed; inset:-20vh -20vw;
+      background:
+        linear-gradient(90deg, transparent 0%, rgba(255,255,255,.35) 45%, transparent 100%),
+        linear-gradient(120deg, transparent 0%, rgba(255,255,255,.22) 45%, transparent 100%),
+        radial-gradient(closest-side at 50% 45%, rgba(255,255,255,.40), transparent 70%);
+      filter: blur(8px);
+      opacity:.45;
+      transform: rotate(-6deg);
+      pointer-events:none;
+      z-index:-1;
+    }
+    .wrap{max-width:1160px;margin:0 auto}
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between;
+      gap:16px; flex-wrap:wrap; margin-bottom: 14px;
+    }
+    .brand{display:flex; align-items:center; gap:14px;}
+    .logo{
+      width:46px; height:46px; border-radius:14px;
+      background: linear-gradient(135deg, var(--blue2), var(--blue));
+      box-shadow: 0 10px 30px rgba(42,82,152,.22);
+      display:flex; align-items:center; justify-content:center;
+      color:white; font-weight:800; letter-spacing:.02em;
+    }
+    h1{
+      margin:0 0 6px 0;
+      font-size: clamp(22px, 3.2vw, 38px);
+      letter-spacing:-.02em;
+      line-height:1.05;
+    }
+    .lead{margin:0;color:var(--muted);max-width:78ch;line-height:1.35}
+    .badge{
+      display:inline-flex; align-items:center; gap:10px;
+      padding: 10px 12px;
+      border:1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      box-shadow: var(--shadow2);
+      color: var(--muted);
+      font-size: 13px;
+      white-space:nowrap;
+      backdrop-filter: blur(6px);
+    }
+    .badge b{color:var(--ink);font-weight:750}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:7px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.66);
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      background: rgba(255,255,255,.78);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+    .card h2{margin:0 0 10px 0;font-size:16px;letter-spacing:.01em}
+    .sub{margin:0 0 14px 0;color:var(--muted);font-size:13px;line-height:1.35}
+
+    .form{display:grid;grid-template-columns: 1fr 1fr;gap: 12px;}
+    @media (max-width: 660px){ .form{grid-template-columns:1fr} }
+
+    .field{
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(240,246,255,.72);
+    }
+    label{
+      display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    label .hint{color: var(--muted2);font-size:11px}
+    input, select{
+      width:100%;
+      appearance:none;
+      border:1px solid rgba(15,48,90,.18);
+      background: rgba(255,255,255,.86);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus{
+      border-color: rgba(42,82,152,.45);
+      box-shadow: 0 0 0 4px rgba(42,82,152,.14);
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top: 12px}
+    button{
+      cursor:pointer;
+      border:1px solid rgba(15,48,90,.18);
+      background: rgba(255,255,255,.82);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 750;
+      letter-spacing:.01em;
+      box-shadow: 0 8px 22px rgba(8,25,55,.08);
+    }
+    button.primary{
+      border-color: rgba(42,82,152,.30);
+      background: linear-gradient(135deg, rgba(30,60,114,.95), rgba(42,82,152,.92));
+      color:white;
+    }
+    button:active{transform: translateY(1px)}
+    .smallnote{color: var(--muted2); font-size: 12px; margin: 6px 0 0 0}
+
+    .results{display:grid;grid-template-columns: 1fr 1fr;gap: 12px;}
+    @media (max-width: 660px){ .results{grid-template-columns:1fr} }
+
+    .kpi{
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(240,246,255,.78);
+    }
+    .kpi .name{color: var(--muted); font-size: 12px; margin-bottom: 6px}
+    .kpi .val{font-size: 20px; font-weight: 850; letter-spacing:-.02em}
+    .kpi .meta{margin-top: 6px; color: var(--muted2); font-size: 12px; line-height:1.25}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+
+    .breakdown{margin-top: 12px;border-top: 1px solid var(--line);padding-top: 12px;color: var(--muted);font-size: 13px;}
+    .bline{display:flex;justify-content:space-between;gap:12px;padding: 6px 0;border-bottom: 1px dashed rgba(15,48,90,.14);}
+    .bline:last-child{border-bottom:none}
+    .bline b{color:var(--ink)}
+    footer{margin-top: 14px;color: var(--muted2); font-size: 12px; line-height:1.35}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">
+          <div class="logo">PFS</div>
+          <div>
+            <h1>Aviation Booth Size Calculator</h1>
+            <p class="lead">
+              Plug in your <b>largest aircraft / engine module / stand</b> dimensions and get a recommended <b>booth internal size</b>
+              + practical <b>door opening</b> for <b>NAICS 336412 — Aircraft Engines & Engine Parts Manufacturing</b>.
+            </p>
+          </div>
+        </div>
+        <div class="pill">Tip: include stands, fixtures, carts, pylons, antennas—anything that enters the booth.</div>
+      </div>
+
+      <div class="badge"><span>Units:</span> <b id="unitBadge">Feet</b> • <span>Output:</span> <b>Booth + Door + Type</b></div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1) Largest item entering the booth</h2>
+        <p class="sub">Use outside dimensions (overall envelope). If you paint engine modules, your “largest item” is often the module + stand.</p>
+
+        <div class="form">
+          <div class="field">
+            <label>Units <span class="hint">ft or m</span></label>
+            <select id="units">
+              <option value="ft" selected>Feet (ft)</option>
+              <option value="m">Meters (m)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Typical work type <span class="hint">sets defaults</span></label>
+            <select id="type">
+              <option value="engines" selected>Engines / nacelles / parts (typical 336412)</option>
+              <option value="small">Small aircraft / trainer</option>
+              <option value="mid">Mid-size aircraft / helicopter</option>
+              <option value="large">Large aircraft section</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Max length <span class="hint">nose-to-tail</span></label>
+            <input id="len" type="number" min="0" step="0.1" value="18" />
+          </div>
+
+          <div class="field">
+            <label>Max width <span class="hint">overall width/span</span></label>
+            <input id="wid" type="number" min="0" step="0.1" value="10" />
+          </div>
+
+          <div class="field">
+            <label>Max height <span class="hint">overall height</span></label>
+            <input id="hei" type="number" min="0" step="0.1" value="9" />
+          </div>
+
+          <div class="field">
+            <label>Fixtures/lifts inside booth <span class="hint">note only</span></label>
+            <select id="equip">
+              <option value="light" selected>Light (small carts)</option>
+              <option value="med">Medium (scissor lift, fixtures)</option>
+              <option value="heavy">Heavy (multiple lifts, large fixtures)</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 style="margin-top:16px">2) Clearance around it</h2>
+        <p class="sub">Clearance gives painters room to move and helps keep airflow more uniform around complex shapes.</p>
+
+        <div class="form">
+          <div class="field">
+            <label>Front clearance <span class="hint">in front</span></label>
+            <input id="front" type="number" min="0" step="0.1" value="4" />
+          </div>
+          <div class="field">
+            <label>Back clearance <span class="hint">behind</span></label>
+            <input id="back" type="number" min="0" step="0.1" value="4" />
+          </div>
+          <div class="field">
+            <label>Side clearance (each) <span class="hint">left + right</span></label>
+            <input id="side" type="number" min="0" step="0.1" value="4" />
+          </div>
+          <div class="field">
+            <label>Top clearance <span class="hint">above</span></label>
+            <input id="top" type="number" min="0" step="0.1" value="3" />
+          </div>
+
+          <div class="field">
+            <label>Door side clearance (each) <span class="hint">entry comfort</span></label>
+            <input id="doorSide" type="number" min="0" step="0.1" value="2" />
+          </div>
+          <div class="field">
+            <label>Door height clearance <span class="hint">above</span></label>
+            <input id="doorTop" type="number" min="0" step="0.1" value="1" />
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="primary" id="calcBtn">Calculate</button>
+          <button id="resetBtn">Reset defaults</button>
+          <button id="copyLinkBtn">Copy share link</button>
+        </div>
+        <p class="smallnote">Share links store inputs in the URL only (no server, no tracking).</p>
+
+        <div class="breakdown">
+          <div class="bline"><span>Entered envelope</span><b id="aircraftDims" class="mono">—</b></div>
+          <div class="bline"><span>Chosen clearances</span><b id="clearDims" class="mono">—</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Recommendation</h2>
+        <p class="sub">Outputs are <b>internal clear dimensions</b> (usable inside space).</p>
+
+        <div class="results">
+          <div class="kpi">
+            <div class="name">Recommended booth internal size</div>
+            <div class="val mono" id="boothSize">—</div>
+            <div class="meta">Length × Width × Height (inside clear)</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">Recommended door opening</div>
+            <div class="val mono" id="doorSize">—</div>
+            <div class="meta">Door width & height targets</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">Suggested “standard” quote size</div>
+            <div class="val mono" id="stdSize">—</div>
+            <div class="meta">Rounded up to practical build increments</div>
+          </div>
+
+          <div class="kpi">
+            <div class="name">Recommended booth type</div>
+            <div class="val" id="boothType">—</div>
+            <div class="meta">Heuristic based on overall size</div>
+          </div>
+
+          <div class="kpi" style="grid-column: 1 / -1;">
+            <div class="name">Workflow / airflow note</div>
+            <div class="val" id="airflowNote">—</div>
+            <div class="meta">General guidance (not an engineering spec)</div>
+          </div>
+        </div>
+
+        <div class="breakdown">
+          <div class="bline"><span>Booth floor area</span><b id="floorArea">—</b></div>
+          <div class="bline"><span>Booth volume</span><b id="volume">—</b></div>
+          <div class="bline"><span>Side “painter room”</span><b id="sideRoom">—</b></div>
+          <div class="bline"><span>Front/back “runway”</span><b id="runway">—</b></div>
+        </div>
+
+        <footer>
+          <b>NAICS 336412 note:</b> Many facilities paint <i>engine modules, nacelles, thrust reversers, test stands</i> and large fixtures.
+          If you tell me your top 3 part families, I can tune the default sizes and clearances.
+        </footer>
+      </section>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, d=1)=> (isFinite(n) ? n.toLocaleString(undefined,{maximumFractionDigits:d}) : "—");
+  const unitLabel = ()=> $("units").value === "m" ? "m" : "ft";
+  const setBadge = ()=> $("unitBadge").textContent = $("units").value === "m" ? "Meters" : "Feet";
+
+  function getInputs(){
+    return {
+      units: $("units").value,
+      type: $("type").value,
+      equip: $("equip").value,
+      len: parseFloat($("len").value||0),
+      wid: parseFloat($("wid").value||0),
+      hei: parseFloat($("hei").value||0),
+      front: parseFloat($("front").value||0),
+      back: parseFloat($("back").value||0),
+      side: parseFloat($("side").value||0),
+      top: parseFloat($("top").value||0),
+      doorSide: parseFloat($("doorSide").value||0),
+      doorTop: parseFloat($("doorTop").value||0),
+    };
+  }
+
+  function defaultsForType(){
+    const isM = $("units").value === "m";
+    let d = { // engines/parts baseline
+      len: isM ? 5.5 : 18,
+      wid: isM ? 3.0 : 10,
+      hei: isM ? 2.7 : 9,
+      front: isM ? 1.2 : 4,
+      back:  isM ? 1.2 : 4,
+      side:  isM ? 1.2 : 4,
+      top:   isM ? 0.9 : 3,
+      doorSide: isM ? 0.6 : 2,
+      doorTop:  isM ? 0.3 : 1,
+    };
+    const t = $("type").value;
+    if (t==="small"){
+      d = {len:isM?8.0:26, wid:isM?10.0:33, hei:isM?3.3:11, front:isM?1.5:5, back:isM?1.5:5, side:isM?1.5:5, top:isM?1.2:4, doorSide:isM?0.9:3, doorTop:isM?0.6:2};
+    } else if (t==="mid"){
+      d = {len:isM?13.0:43, wid:isM?14.0:46, hei:isM?4.3:14, front:isM?2.0:6.5, back:isM?2.0:6.5, side:isM?2.0:6.5, top:isM?1.5:5, doorSide:isM?1.2:4, doorTop:isM?0.9:3};
+    } else if (t==="large"){
+      d = {len:isM?22.0:72, wid:isM?20.0:66, hei:isM?6.0:20, front:isM?2.5:8, back:isM?2.5:8, side:isM?2.5:8, top:isM?2.0:6.5, doorSide:isM?1.5:5, doorTop:isM?1.2:4};
+    }
+    return d;
+  }
+
+  function applyDefaults(){
+    const d = defaultsForType();
+    ["len","wid","hei","front","back","side","top","doorSide","doorTop"].forEach(k=> $(k).value = d[k]);
+  }
+
+  function roundUp(v, units){
+    const step = units==="m" ? 0.5 : 2;
+    return Math.ceil(v/step)*step;
+  }
+  function standardBucket(L,W,H, units){
+    return {Ls: roundUp(L*1.04, units), Ws: roundUp(W*1.04, units), Hs: roundUp(H*1.04, units)};
+  }
+
+  function boothTypeLogic(L,W,H, units){
+    const vol = L*W*H;
+    const v1 = units==="m" ? 600 : 20000;
+    const v2 = units==="m" ? 1500 : 50000;
+    if (vol >= v2) return "Full Downdraft Booth";
+    if (vol >= v1) return "Semi‑Downdraft Booth";
+    return "Crossdraft Booth";
+  }
+
+  function airflowGuidance(x, boothW, boothH){
+    const area = boothW * boothH;
+    if (!isFinite(area) || area<=0) return "—";
+    let note = "Prioritize uniform airflow, strong filtration, and clean make‑up air balance for aerospace coatings.";
+    if (x.equip==="heavy") note = "With lifts/fixtures in the airflow path, plan higher ventilation/filtration capacity and keep pathways clear.";
+    if (area > (x.units==="m" ? 35 : 380)) note = "Large cross‑section: consider zoned airflow and balanced make‑up air to keep velocities even across the work zone.";
+    return note;
+  }
+
+  function updateShareUrl(push=true){
+    const x = getInputs();
+    const params = new URLSearchParams();
+    Object.entries(x).forEach(([k,v])=> params.set(k, String(v)));
+    const url = new URL(location.href);
+    url.search = params.toString();
+    push ? history.pushState({}, "", url.toString()) : history.replaceState({}, "", url.toString());
+  }
+
+  function calc(){
+    setBadge();
+    const x = getInputs();
+    const u = unitLabel();
+
+    if (!(x.len>0 && x.wid>0 && x.hei>0)){
+      ["boothSize","doorSize","stdSize","boothType","airflowNote","floorArea","volume","sideRoom","runway"].forEach(id=> $(id).textContent="—");
+      return;
+    }
+
+    const boothL = x.len + x.front + x.back;
+    const boothW = x.wid + 2*x.side;
+    const boothH = x.hei + x.top;
+
+    const doorW = x.wid + 2*x.doorSide;
+    const doorH = x.hei + x.doorTop;
+
+    const b = standardBucket(boothL, boothW, boothH, x.units);
+    const typeRec = boothTypeLogic(boothL, boothW, boothH, x.units);
+
+    const floorArea = boothL * boothW;
+    const volume = boothL * boothW * boothH;
+
+    $("aircraftDims").textContent = `${fmt(x.len)}×${fmt(x.wid)}×${fmt(x.hei)} ${u}`;
+    $("clearDims").textContent = `Front ${fmt(x.front)} + Back ${fmt(x.back)} | Side ${fmt(x.side)} ea | Top ${fmt(x.top)} (${u})`;
+
+    $("boothSize").textContent = `${fmt(boothL)} × ${fmt(boothW)} × ${fmt(boothH)} ${u}`;
+    $("doorSize").textContent = `${fmt(doorW)} W × ${fmt(doorH)} H ${u}`;
+    $("stdSize").textContent = `${fmt(b.Ls)} × ${fmt(b.Ws)} × ${fmt(b.Hs)} ${u}`;
+    $("boothType").textContent = typeRec;
+    $("airflowNote").textContent = airflowGuidance(x, boothW, boothH);
+
+    $("floorArea").textContent = `${fmt(floorArea,0)} ${u}²`;
+    $("volume").textContent = `${fmt(volume,0)} ${u}³`;
+
+    const sideRoom = (boothW - x.wid)/2;
+    $("sideRoom").textContent = `${fmt(sideRoom)} ${u} each side`;
+    $("runway").textContent = `${fmt(x.front)} / ${fmt(x.back)} ${u} (front/back)`;
+
+    updateShareUrl(false);
+  }
+
+  function loadFromUrl(){
+    const p = new URLSearchParams(location.search);
+    const keys = ["units","type","equip","len","wid","hei","front","back","side","top","doorSide","doorTop"];
+    let loaded = false;
+    keys.forEach(k=>{
+      if (p.has(k)){
+        const el = $(k);
+        if (el) el.value = p.get(k);
+        loaded = true;
+      }
+    });
+    setBadge();
+    if (!loaded) applyDefaults();
+  }
+
+  async function copyShareLink(){
+    updateShareUrl(true);
+    const url = location.href;
+    try{
+      await navigator.clipboard.writeText(url);
+      $("copyLinkBtn").textContent = "Copied!";
+      setTimeout(()=> $("copyLinkBtn").textContent = "Copy share link", 1200);
+    }catch(e){
+      prompt("Copy this link:", url);
+    }
+  }
+
+  function resetAll(){ applyDefaults(); calc(); }
+
+  $("calcBtn").addEventListener("click", calc);
+  $("resetBtn").addEventListener("click", resetAll);
+  $("copyLinkBtn").addEventListener("click", copyShareLink);
+  $("units").addEventListener("change", ()=>{ applyDefaults(); calc(); });
+  $("type").addEventListener("change", ()=>{ applyDefaults(); calc(); });
+
+  document.querySelectorAll("input, select").forEach(el=>{
+    el.addEventListener("input", ()=>{ clearTimeout(window.__t); window.__t=setTimeout(calc,150); });
+  });
+
+  loadFromUrl();
+  calc();
+</script>
+</body>
+</html>
